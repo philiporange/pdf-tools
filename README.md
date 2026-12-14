@@ -1,66 +1,46 @@
 # pdf_tools
 
-PDF manipulation and Markdown conversion toolkit. Extract page ranges from PDFs and convert them to Markdown using a simple Python API or command-line interface.
+PDF manipulation and Markdown conversion toolkit. Extract page ranges from PDFs and convert them to Markdown using a Python API or command-line interface.
 
 ## Features
 
-- Extract single pages or multiple page ranges from PDFs
-- Convert PDF pages to Markdown
-- Get page counts from PDF files
-- Python API for programmatic use
-- Command-line interface for quick operations
-- Combine multiple page ranges in a single operation
+- Count pages in PDF files
+- Extract single pages or multiple page ranges to a new PDF
+- Convert selected PDF page ranges to Markdown via `MarkItDown`
+- Programmatic Python API (`PDFTools`) and CLI (`pdftools` / `python -m pdf_tools`)
 
 ## Installation
+
+Requires Python 3.10 or later.
 
 ```bash
 pip install -e .
 ```
 
-Or install dependencies manually:
+Or install dependencies directly:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Usage
+## Quick Start
 
 ### Command Line Interface
 
-Get page count:
 ```bash
+# Count pages
 pdftools count document.pdf
-```
 
-Extract single page:
-```bash
+# Extract a single page or multiple ranges
 pdftools extract document.pdf output.pdf 5
-```
+pdftools extract document.pdf output.pdf 1-5 10-15 20 --force
 
-Extract page range:
-```bash
-pdftools extract document.pdf output.pdf 10-20
-```
-
-Extract multiple ranges:
-```bash
-pdftools extract document.pdf output.pdf 1-5 10-15 20
-```
-
-Convert pages to Markdown (stdout):
-```bash
+# Convert page ranges to Markdown (stdout or file)
 pdftools markdown document.pdf 1-10
+pdftools markdown document.pdf 1-10 -o output.md --force
 ```
 
-Convert pages to Markdown file:
-```bash
-pdftools markdown document.pdf 1-10 -o output.md
-```
-
-Force overwrite existing files:
-```bash
-pdftools extract document.pdf output.pdf 1-5 --force
-```
+The CLI can also be invoked as a module with `python -m pdf_tools`.
 
 ### Python API
 
@@ -69,10 +49,8 @@ from pdf_tools import PDFTools
 
 pdf = PDFTools()
 
-# Get page count
 count = pdf.get_page_count("document.pdf")
 
-# Extract a single page range
 pdf.extract_page_range(
     pdf_path="document.pdf",
     output_path="output.pdf",
@@ -80,58 +58,33 @@ pdf.extract_page_range(
     end_page=20,
 )
 
-# Extract multiple page ranges
 pdf.extract_page_ranges(
     pdf_path="document.pdf",
-    output_path="output.pdf",
+    output_path="combined.pdf",
     ranges=[(1, 5), (10, 15), (20, 20)],
+    overwrite=True,
 )
 
-# Convert pages to Markdown
 markdown = pdf.markdown_from_range(
     pdf_path="document.pdf",
     start_page=1,
     end_page=10,
 )
-
-# Convert multiple ranges to Markdown
-markdown = pdf.markdown_from_ranges(
-    pdf_path="document.pdf",
-    ranges=[(1, 5), (10, 15)],
-)
 ```
 
-## API Reference
+See [USAGE.md](USAGE.md) for full CLI options, API signatures, and error behavior.
 
-### PDFTools
+## Project Structure
 
-Main class providing PDF manipulation functionality.
-
-#### Methods
-
-**`get_page_count(pdf_path: PdfPath) -> int`**
-
-Returns the total number of pages in a PDF.
-
-**`extract_page_range(pdf_path, output_path, start_page, end_page, *, overwrite=False) -> Path`**
-
-Extracts a single inclusive page range to a new PDF file. Page numbers are 1-indexed.
-
-**`extract_page_ranges(pdf_path, output_path, *, ranges, overwrite=False) -> Path`**
-
-Extracts multiple inclusive page ranges to a new PDF file. Ranges can overlap and are appended in order.
-
-**`markdown_from_range(pdf_path, start_page, end_page) -> str`**
-
-Converts a single page range to Markdown text.
-
-**`markdown_from_ranges(pdf_path, *, ranges) -> str`**
-
-Converts multiple page ranges to Markdown text.
+- `pdf_tools/pdf_tools.py` — `PDFTools` class and `PdfPath` / `PageRange` type aliases
+- `pdf_tools/cli.py` — Click-based `pdftools` CLI (`count`, `extract`, `markdown`)
+- `pdf_tools/__init__.py` — Public package exports and `__version__`
+- `pdf_tools/__main__.py` — Module entry point for `python -m pdf_tools`
+- `tests/test_pdf_tools.py` — Pytest suite for page counting, extraction, and Markdown conversion
 
 ## Dependencies
 
-- click - Command-line interface
-- markitdown - PDF to Markdown conversion
-- PyPDF2 - PDF reading and manipulation
-- reportlab - PDF generation support
+- `click>=8.1.0` — Command-line interface
+- `markitdown==0.1.3` — PDF-to-Markdown conversion
+- `PyPDF2>=3.0.0` — PDF reading and page slicing
+- `reportlab>=4.0.0` — PDF generation (used in tests)
